@@ -42,6 +42,22 @@ Tampilkan `UiState` di Compose: `CircularProgressIndicator()` saat Loading, `Laz
 - **Catatan:** fungsi ini sengaja belum menampilkan apa-apa selain placeholder sebelum semua TODO dilengkapi.
 - **Konsep:** `LaunchedEffect`, `collectAsState`, `rememberCoroutineScope`, smart-cast pada `sealed class`.
 
+## Hasil Eksekusi Terminal (Solusi 1 & Solusi 2)
+
+Karena Latihan 1 dan Latihan 2 merupakan logika non-UI pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/solusi/HandsonSolusi.kt), pengujian terminalnya dijalankan langsung memanggil fungsi pada `HandsonSolusi.kt` menggunakan `kotlin -cp "$CP" -e ...` (dengan `$CP` mengarah ke hasil kompilasi `:composeApp:desktopMainClasses` + `desktopRuntimeClasspath`), sementara aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 3 — Loading/Error UI**:
+
+### Solusi 1 — Ktor Client Dasar & GET Request (`fetchUsersSolusi()`)
+
+![Hasil Terminal Solusi 1](docs/solusi1-terminal.png)
+
+### Solusi 2 — Repository Pattern & `UserListStateHolderSolusi`
+
+![Hasil Terminal Solusi 2](docs/solusi2-terminal.png)
+
+## Hasil UI Android (Solusi 3)
+
+<img src="docs/solusi3-ui.png" width="280" alt="Hasil UI Solusi 3 - Daftar User Ktor" />
+
 ## Troubleshooting
 
 | Error | Penyebab | Solusi |

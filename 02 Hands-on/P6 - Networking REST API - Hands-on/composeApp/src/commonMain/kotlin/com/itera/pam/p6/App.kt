@@ -16,20 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.itera.pam.p6.latihan.Handson1Screen
-import com.itera.pam.p6.latihan.Handson2Screen
-import com.itera.pam.p6.latihan.Handson3Screen
-import com.itera.pam.p6.solusi.Handson1ScreenSolusi
-import com.itera.pam.p6.solusi.Handson2ScreenSolusi
 import com.itera.pam.p6.solusi.Handson3ScreenSolusi
 
-// Menu sederhana berbasis state (BUKAN Navigation Component — itu materi
-// Pertemuan 5) untuk berpindah antar layar latihan/solusi di hands-on ini.
+// Menu sederhana berbasis state untuk membuka layar UI Solusi 3
+// (Latihan 1 & 2 bersifat logika non-UI sehingga tidak ditampilkan sebagai layar UI).
 private enum class Screen(val label: String) {
     Menu("Menu"),
-    Latihan1("Latihan 1 - Ktor Client Dasar"), Solusi1("Solusi 1"),
-    Latihan2("Latihan 2 - Repository & UiState"), Solusi2("Solusi 2"),
-    Latihan3("Latihan 3 - Loading/Error UI"), Solusi3("Solusi 3"),
+    Solusi3("Solusi 3 - Loading/Error UI"),
 }
 
 @Composable
@@ -56,11 +49,6 @@ fun App() {
                         }
                     }
 
-                    Screen.Latihan1 -> Handson1Screen()
-                    Screen.Solusi1 -> Handson1ScreenSolusi()
-                    Screen.Latihan2 -> Handson2Screen()
-                    Screen.Solusi2 -> Handson2ScreenSolusi()
-                    Screen.Latihan3 -> Handson3Screen()
                     Screen.Solusi3 -> Handson3ScreenSolusi()
                 }
             }
