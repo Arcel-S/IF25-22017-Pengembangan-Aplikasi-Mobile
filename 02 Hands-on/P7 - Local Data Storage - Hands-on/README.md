@@ -42,6 +42,20 @@ Pakai `CatatanRepository` dari Latihan 2 untuk menampilkan `LazyColumn` catatan 
 - **Catatan:** layar ini sengaja hanya menampilkan placeholder sebelum semua TODO dilengkapi.
 - **Konsep:** `collectAsState`, `LazyColumn`/`items`, offline-first (data tetap ada tanpa koneksi internet).
 
+## Hasil Eksekusi Terminal (Solusi 2)
+
+Karena Latihan 2 (`CatatanRepositorySolusi`) merupakan logika non-UI pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/solusi/HandsonSolusi.kt), pengujian CRUD SQLDelight-nya dijalankan langsung memanggil fungsi pada `HandsonSolusi.kt` menggunakan `kotlin -cp "$CP" -e ...` (dengan `$CP` mengarah ke hasil kompilasi `:composeApp:desktopMainClasses` + `desktopRuntimeClasspath`), sementara aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 1 — Preferensi Sederhana** dan **Solusi 3 — Offline Notes**:
+
+### Solusi 2 — `CatatanRepositorySolusi` (Insert, Query Flow, Delete)
+
+![Hasil Terminal Solusi 2](docs/solusi2-terminal.png)
+
+## Hasil UI Android (Solusi 1 & Solusi 3)
+
+| Solusi 1 — Preferensi Key-Value | Solusi 3 — Offline Notes |
+|---|---|
+| <img src="docs/solusi1-ui.png" width="280" alt="Hasil UI Solusi 1 - Preferensi Key-Value" /> | <img src="docs/solusi3-ui.png" width="280" alt="Hasil UI Solusi 3 - Offline Notes" /> |
+
 ## Troubleshooting
 
 | Error | Penyebab | Solusi |
