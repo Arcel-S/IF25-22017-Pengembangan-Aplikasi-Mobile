@@ -42,6 +42,14 @@ Belum ada slide PDF untuk pertemuan ini — materi diturunkan langsung dari RPS 
 - **Konsep:** `module { single<T> { ... } }`, `startKoin`, `koinInject()` di Compose.
 - **Catatan implementasi:** berbeda dari pola "sengaja tidak bisa di-compile" di hands-on lain — di sini latihan yang belum selesai tetap **bisa di-compile** (hanya menampilkan teks placeholder), karena proyek KMP ini satu modul `composeApp` tunggal: kalau satu file gagal compile, seluruh app (termasuk menu dan solusi lain) ikut gagal.
 
+## Hasil UI Android (Solusi 1–3)
+
+Menu aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 1–3** pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p9/solusi/HandsonSolusi.kt):
+
+| Solusi 1 — Getar (`vibrate()`) | Solusi 2 — Permission Check | Solusi 3 — Koin DI |
+|---|---|---|
+| <img src="docs/solusi1-ui.png" width="250" alt="Hasil UI Solusi 1 - Getar Android" /> | <img src="docs/solusi2-ui.png" width="250" alt="Hasil UI Solusi 2 - Cek Izin Kamera" /> | <img src="docs/solusi3-ui.png" width="250" alt="Hasil UI Solusi 3 - Koin DI" /> |
+
 ## Troubleshooting
 
 | Error | Penyebab | Solusi |
