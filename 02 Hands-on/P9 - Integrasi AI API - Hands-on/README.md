@@ -43,6 +43,14 @@ Bangun UI chat: input teks, tombol kirim, daftar bubble pesan (`isUser`/`text`) 
 - **Catatan:** layar ini sengaja hanya menampilkan placeholder sebelum semua TODO dilengkapi.
 - **Konsep:** `LazyColumn`, state list immutable, `rememberCoroutineScope()` untuk memanggil suspend function dari callback `onClick`.
 
+## Hasil UI Android (Solusi 1–3)
+
+Menu aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 1–3** pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p10/solusi/HandsonSolusi.kt):
+
+| Solusi 1 — Gemini API | Solusi 2 — Prompt Engineering | Solusi 3 — AI Chat UI |
+|---|---|---|
+| <img src="docs/solusi1-ui.png" width="250" alt="Hasil UI Solusi 1 - Gemini API" /> | <img src="docs/solusi2-ui.png" width="250" alt="Hasil UI Solusi 2 - Prompt Engineering" /> | <img src="docs/solusi3-ui.png" width="250" alt="Hasil UI Solusi 3 - AI Chat UI" /> |
+
 ## Troubleshooting
 
 | Error | Penyebab | Solusi |
