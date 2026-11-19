@@ -39,6 +39,14 @@ Verifikasi bahwa `appModule` (di `composeApp/src/commonMain/kotlin/.../di/AppMod
 
 - **Konsep:** Koin `module { }`, `startKoin`/`stopKoin`, `KoinTest`, dependency injection sebagai cara membuat kode mudah diuji.
 
+## Hasil Eksekusi Terminal (Solusi 1–3 Unit Test)
+
+Karena Pertemuan 11 berfokus pada pengujian unit (non-UI), seluruh solusi (`CounterTestSolusi`, `SessionLoggerTestSolusi`, dan `KoinModuleTestSolusi`) berada di `composeApp/src/commonTest/kotlin/com/itera/pam/p11/solusi/` dan dijalankan lewat terminal (`:composeApp:desktopTest` / `JUnitCore`), sedangkan `App.kt` menampilkan layar informasi singkat tanpa tombol tidak terpakai:
+
+### Solusi 1–3 — CounterTestSolusi, SessionLoggerTestSolusi & KoinModuleTestSolusi (`5` Test Lolos)
+
+![Hasil Terminal Unit Test Solusi](docs/solusi-test-terminal.png)
+
 ## Troubleshooting
 
 | Error | Penyebab | Solusi |
