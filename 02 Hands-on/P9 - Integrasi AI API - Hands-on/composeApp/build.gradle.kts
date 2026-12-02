@@ -1,6 +1,12 @@
+import java.util.Properties
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+val lokal = Properties().apply {
+    val berkasLokal = rootProject.file("local.properties")
+    if (berkasLokal.exists()) berkasLokal.inputStream().use(::load)
+}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -75,6 +81,14 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${lokal.getProperty("GEMINI_API_KEY", "")}\""
+        )
+    }
+    buildFeatures {
+        buildConfig = true
     }
     sourceSets["main"].apply {
         manifest.srcFile("src/androidMain/AndroidManifest.xml")

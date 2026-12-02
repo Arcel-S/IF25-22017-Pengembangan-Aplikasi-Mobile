@@ -21,9 +21,10 @@ Proyek Kotlin Multiplatform (KMP) + Compose Multiplatform untuk 3 latihan prakti
 3. Semua latihan **berjalan tanpa API key** karena secara default memakai `MockAiRepository` (jawaban simulasi setelah delay 1 detik) — cocok untuk dicoba langsung di kelas.
 4. Untuk mencoba jawaban AI **sungguhan** (khususnya Latihan 1):
    - Buka https://aistudio.google.com/apikey, login dengan akun Google, klik "Create API key" (gratis).
-   - Buka `composeApp/src/commonMain/kotlin/com/itera/pam/p10/ApiConfig.kt`, ganti `"YOUR_API_KEY_HERE"` dengan key tsb.
-   - **Jangan commit key asli ke Git** — folder ini memang tidak dirancang untuk produksi; lihat komentar di `ApiConfig.kt` untuk cara yang benar di aplikasi sungguhan.
-5. Menu di `App.kt` menggunakan state sederhana (bukan Navigation Component) untuk berpindah antar Latihan 1-3 dan Solusi 1-3.
+   - Pada **Android**, tambahkan properti `GEMINI_API_KEY` di berkas `local.properties` (sudah di-`.gitignore`, dibaca `BuildConfig.GEMINI_API_KEY` lewat `composeApp/build.gradle.kts`).
+   - Pada **Desktop**, set variabel lingkungan `GEMINI_API_KEY` sebelum menjalankan `./gradlew :composeApp:run`.
+   - **Jangan pernah commit key asli ke Git** — jika kunci belum diisi, `RealAiRepository.ask()` mengembalikan `Result.failure` aman tanpa crash.
+5. Menu di `App.kt` menyediakan tombol untuk seluruh **Latihan 1–3** (`Handson1RealAiRepository`, `Handson2PromptEngineering`, `Handson3ChatScreen`) dan **Solusi 1–3**.
 
 ## Daftar Latihan
 
@@ -42,6 +43,18 @@ Bangun UI chat: input teks, tombol kirim, daftar bubble pesan (`isUser`/`text`) 
 
 - **Catatan:** layar ini sengaja hanya menampilkan placeholder sebelum semua TODO dilengkapi.
 - **Konsep:** `LazyColumn`, state list immutable, `rememberCoroutineScope()` untuk memanggil suspend function dari callback `onClick`.
+
+## Hasil UI Latihan 1–3 (Android & Desktop JVM)
+
+Seluruh layar latihan (`latihan/Handson1RealAiRepository.kt`, `latihan/Handson2PromptEngineering.kt`, `latihan/Handson3ChatScreen.kt`) telah dilengkapi (`gemini-3.8-flash`, `responseMimeType`, system instruction + contoh uji injection, serta `ChatViewModel` + `StateFlow` dengan penanganan error aman) dan diuji di emulator Android (`Pixel_API_36`) maupun Desktop (`:composeApp:run`):
+
+| Latihan 1 — RealAiRepository (Error key aman) | Latihan 2 — Prompt + Uji Injection | Latihan 3 — Chat UI + Simulasi Error |
+|---|---|---|
+| <img src="docs/latihan1-ui.png" width="250" alt="Hasil Latihan 1 Android" /> | <img src="docs/latihan2-ui.png" width="250" alt="Hasil Latihan 2 Android" /> | <img src="docs/latihan3-ui.png" width="250" alt="Hasil Latihan 3 Android" /> |
+
+| Menu Desktop JVM | Latihan 1 Desktop JVM |
+|---|---|
+| <img src="docs/desktop-menu.png" width="380" alt="Menu Desktop JVM" /> | <img src="docs/desktop-latihan1.png" width="380" alt="Latihan 1 Desktop JVM" /> |
 
 ## Hasil UI Android (Solusi 1–3)
 
