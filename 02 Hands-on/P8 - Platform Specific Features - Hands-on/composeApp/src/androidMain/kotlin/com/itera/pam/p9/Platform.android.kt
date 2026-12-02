@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
+import com.itera.pam.p9.ui.TombolFoto
 
 // Simplifikasi untuk hands-on ini: object ini di-set sekali dari
 // MainActivity.onCreate sebelum UI dijalankan, supaya fungsi `actual` di
@@ -36,4 +38,9 @@ actual fun hasCameraPermission(): Boolean {
     val ctx = AndroidAppContext.context ?: return false
     return ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
+}
+
+@Composable
+actual fun TombolFotoPlatform(onIzinBerubah: () -> Unit) {
+    TombolFoto(onFoto = {}, onIzinBerubah = onIzinBerubah)
 }

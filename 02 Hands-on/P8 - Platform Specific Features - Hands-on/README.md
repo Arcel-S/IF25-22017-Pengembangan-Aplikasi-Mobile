@@ -42,13 +42,27 @@ Belum ada slide PDF untuk pertemuan ini — materi diturunkan langsung dari RPS 
 - **Konsep:** `module { single<T> { ... } }`, `startKoin`, `koinInject()` di Compose.
 - **Catatan implementasi:** berbeda dari pola "sengaja tidak bisa di-compile" di hands-on lain — di sini latihan yang belum selesai tetap **bisa di-compile** (hanya menampilkan teks placeholder), karena proyek KMP ini satu modul `composeApp` tunggal: kalau satu file gagal compile, seluruh app (termasuk menu dan solusi lain) ikut gagal.
 
-## Hasil UI Android (Solusi 1–3)
+## Hasil UI Android & Desktop (Latihan 1–3 dan Solusi 1–3)
 
-Menu aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 1–3** pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p9/solusi/HandsonSolusi.kt):
+Menu aplikasi pada `App.kt` menyediakan tombol untuk membuka **Latihan 1–3** (`Handson1Vibrate`, `Handson2Permission` + `TombolFoto` & `Buka Pengaturan`, `Handson3Di`) serta **Solusi 1–3** (`HandsonSolusi.kt`):
+
+| Latihan 1 — Getar (`vibrate()`) Android | Latihan 1 — Desktop JVM (Log Konsol) | Latihan 2 — Izin Ditolak 1x & 2x (`Buka Pengaturan`) |
+|---|---|---|
+| <img src="docs/latihan1-vibrate.png" width="250" alt="Hasil UI Latihan 1 - Getar Android" /> | <img src="docs/desktop-latihan1.png" width="250" alt="Hasil UI Latihan 1 - Desktop JVM" /> | <img src="docs/latihan2-permission-permanen.png" width="250" alt="Hasil UI Latihan 2 - Ditolak Permanen & Buka Pengaturan" /> |
+
+| Latihan 2 — Izin Diizinkan (`DIBERIKAN`) | Latihan 2 — Desktop Stub (`DIBERIKAN`) | Latihan 3 — Koin DI (`koinInject()`) |
+|---|---|---|
+| <img src="docs/latihan2-permission-diizinkan.png" width="250" alt="Hasil UI Latihan 2 - Diizinkan Android" /> | <img src="docs/desktop-latihan2.png" width="250" alt="Hasil UI Latihan 2 - Desktop" /> | <img src="docs/latihan3-koin-di.png" width="250" alt="Hasil UI Latihan 3 - Koin DI" /> |
 
 | Solusi 1 — Getar (`vibrate()`) | Solusi 2 — Permission Check | Solusi 3 — Koin DI |
 |---|---|---|
 | <img src="docs/solusi1-ui.png" width="250" alt="Hasil UI Solusi 1 - Getar Android" /> | <img src="docs/solusi2-ui.png" width="250" alt="Hasil UI Solusi 2 - Cek Izin Kamera" /> | <img src="docs/solusi3-ui.png" width="250" alt="Hasil UI Solusi 3 - Koin DI" /> |
+
+### Catatan Eksperimen Tugas Minggu 8 (Bagian 1 & 3)
+1. Menambahkan `import android.content.Context` di `commonMain/Platform.kt` gagal dikompilasi pada target Desktop/bersama dengan galat: `Unresolved reference 'android'`.
+2. Menghapus sementara `actual fun vibrate()` di `desktopMain/Platform.desktop.kt` menggagalkan `./gradlew :composeApp:run` / `:composeApp:compileKotlinDesktop` dengan galat: `Expected vibrate has no actual declaration in module <composeApp> for JVM`.
+3. `TombolFoto` + `bukaPengaturan` (`Settings.ACTION_APPLICATION_DETAILS_SETTINGS`) diuji pada Android API 36 melalui tiga jalur: ditolak 1x (`shouldShowRequestPermissionRationale == true`), ditolak 2x (`permission_deny_and_dont_ask_again_button` -> tampil tombol `Buka Pengaturan` ke `com.android.settings`), dan diizinkan (`Status izin kamera: DIBERIKAN`).
+4. Pada Desktop JVM (`:composeApp:run`), menekan **Getar!** di Latihan 1 mencetak `Desktop tidak mendukung getar (vibrate) — no-op.` ke stdout.
 
 ## Troubleshooting
 

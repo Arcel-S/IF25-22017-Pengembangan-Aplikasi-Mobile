@@ -1,5 +1,7 @@
 package com.itera.pam.p9
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import platform.UIKit.UIDevice
 import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
@@ -20,3 +22,8 @@ actual fun vibrate() {
 }
 
 actual fun hasCameraPermission(): Boolean = true // stub: model permission iOS di luar cakupan hands-on ini
+
+@Composable
+actual fun TombolFotoPlatform(onIzinBerubah: () -> Unit) {
+    Text("Di iOS, gunakan UIImagePickerController setelah AVCaptureDevice authorization.")
+}
