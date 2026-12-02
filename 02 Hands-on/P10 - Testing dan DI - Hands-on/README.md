@@ -39,11 +39,13 @@ Verifikasi bahwa `appModule` (di `composeApp/src/commonMain/kotlin/.../di/AppMod
 
 - **Konsep:** Koin `module { }`, `startKoin`/`stopKoin`, `KoinTest`, dependency injection sebagai cara membuat kode mudah diuji.
 
-## Hasil Eksekusi Terminal (Solusi 1–3 Unit Test)
+## Hasil Eksekusi Terminal & Coverage (Latihan 1–3 & Solusi 1–3)
 
-Karena Pertemuan 11 berfokus pada pengujian unit (non-UI), seluruh solusi (`CounterTestSolusi`, `SessionLoggerTestSolusi`, dan `KoinModuleTestSolusi`) berada di `composeApp/src/commonTest/kotlin/com/itera/pam/p11/solusi/` dan dijalankan lewat terminal (`:composeApp:desktopTest` / `JUnitCore`), sedangkan `App.kt` menampilkan layar informasi singkat tanpa tombol tidak terpakai:
+Seluruh latihan (`CounterTest`, `SessionLoggerTest`, `KoinModuleTest`) dan solusi (`CounterTestSolusi`, `SessionLoggerTestSolusi`, `KoinModuleTestSolusi`) berada di `composeApp/src/commonTest/kotlin/com/itera/pam/p11/` dan diverifikasi lewat `:composeApp:desktopTest` serta Kover JVM:
 
-### Solusi 1–3 — CounterTestSolusi, SessionLoggerTestSolusi & KoinModuleTestSolusi (`5` Test Lolos)
+- **Perintah test & coverage:** `./gradlew :composeApp:desktopTest :composeApp:koverLogJvm :composeApp:koverVerifyJvm :composeApp:koverHtmlReportJvm`
+- **Hasil unit test (`desktopTest`):** `10` tests run, `0` failures, `0` skipped (`CounterTest`: 3, `SessionLoggerTest`: 1, `KoinModuleTest`: 1, plus 5 test `*Solusi`)
+- **Hasil Kover (`koverLogJvm`):** `100%` line coverage pada modul logika inti & DI (`Counter`, `RealClockProvider`, `SessionLogger`, `AppModule`; memenuhi ambang minimum `60%`)
 
 ![Hasil Terminal Unit Test Solusi](docs/solusi-test-terminal.png)
 

@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -99,6 +100,28 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "HandsOnP11"
             packageVersion = "1.0.0"
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                // Exclude generated Compose resources/singletons and static instructional UI wrappers
+                classes(
+                    "*ComposableSingletons*",
+                    "handson_p11_testing_di.composeapp.generated.resources.*",
+                    "com.itera.pam.p11.MainKt",
+                    "com.itera.pam.p11.AppKt",
+                    "com.itera.pam.p11.latihan.InstructionScreensKt",
+                )
+            }
+        }
+        verify {
+            rule {
+                minBound(60)
+            }
         }
     }
 }
