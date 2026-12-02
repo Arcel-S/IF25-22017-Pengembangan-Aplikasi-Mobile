@@ -42,6 +42,24 @@ Pakai `CatatanRepository` dari Latihan 2 untuk menampilkan `LazyColumn` catatan 
 - **Catatan:** layar ini sengaja hanya menampilkan placeholder sebelum semua TODO dilengkapi.
 - **Konsep:** `collectAsState`, `LazyColumn`/`items`, offline-first (data tetap ada tanpa koneksi internet).
 
+## Hasil Eksekusi & Verifikasi Latihan 1–3, Mode Pesawat Android, & Tantangan Desktop
+
+1. **Kelengkapan Latihan 1–3 & Menu (`App.kt`):**
+   - [`Handson1Preferensi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/latihan/Handson1Preferensi.kt): melengkapi read-modify-write penghitung `"jumlah_dibuka"` (memperbaiki catatan jebakan komentar `.prefValue` karena query 1-kolom `selectByKey` mengembalikan `Query<String>` langsung, bukan row object).
+   - [`Handson2Repository.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/latihan/Handson2Repository.kt): melengkapi `CatatanRepository` (`getAll(): Flow<List<Catatan>>`, `tambah`, `hapus`).
+   - [`Handson3OfflineNotes.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/latihan/Handson3OfflineNotes.kt): melengkapi UI form `Judul` + `Isi catatan`, tombol `Tambah`, `LazyColumn` reaktif, dan tombol `Hapus` via `CatatanRepository`.
+   - [`App.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/App.kt): menyediakan menu navigasi ke **Latihan 1**, **Solusi 1**, **Latihan 2**, **Latihan 3**, dan **Solusi 3**.
+2. **Uji Emulator Android (`Pixel_API_36`) dengan Mode Pesawat & Force-Stop:**
+   - **Latihan 1:** dibuka pertama kali (`1 kali`), lalu aplikasi di-force-stop dan dibuka ulang -> berlanjut menjadi **`Aplikasi ini sudah dibuka: 2 kali`**.
+   - **Latihan 3:** menambahkan 3 catatan, menguji penghapusan 1 item (`Tugas Sementara`), mengaktifkan **Mode Pesawat**, menghentikan paksa aplikasi (`am force-stop`), lalu membuka ulang app -> tersisa **`Tersimpan lokal (2):`** (`Offline Notes PAM` dan `SQLDelight Offline`) tetap bertahan.
+3. **Tantangan Desktop Driver Berkas ([`DatabaseDriverFactory.desktop.kt`](composeApp/src/desktopMain/kotlin/com/itera/pam/p7/db/DatabaseDriverFactory.desktop.kt)):**
+   - Diubah dari `JdbcSqliteDriver.IN_MEMORY` menjadi `JdbcSqliteDriver("jdbc:sqlite:catatan.db", Properties(), AppDatabase.Schema)`.
+   - Diverifikasi dua kali menjalankan `:composeApp:run`: berkas `composeApp/catatan.db` terbentuk otomatis saat jalankan ke-1 dan data (`Desktop Persist Challenge`) tetap terbaca tanpa error skema saat jalankan ke-2.
+
+| Latihan 1 Android (Buka Ulang `2 kali`) | Latihan 3 Android (Mode Pesawat + Force-Stop) | Desktop Persist (`jdbc:sqlite:catatan.db`) |
+|---|---|---|
+| <img src="docs/latihan1-persist.png" width="240" alt="Latihan 1 Android Persist" /> | <img src="docs/latihan3-offline-restart.png" width="240" alt="Latihan 3 Mode Pesawat Persist" /> | <img src="docs/desktop-file-persist.png" width="320" alt="Desktop File Persist" /> |
+
 ## Hasil Eksekusi Terminal (Solusi 2)
 
 Karena Latihan 2 (`CatatanRepositorySolusi`) merupakan logika non-UI pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p7/solusi/HandsonSolusi.kt), pengujian CRUD SQLDelight-nya dijalankan langsung memanggil fungsi pada `HandsonSolusi.kt` menggunakan `kotlin -cp "$CP" -e ...` (dengan `$CP` mengarah ke hasil kompilasi `:composeApp:desktopMainClasses` + `desktopRuntimeClasspath`), sementara aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 1 — Preferensi Sederhana** dan **Solusi 3 — Offline Notes**:
