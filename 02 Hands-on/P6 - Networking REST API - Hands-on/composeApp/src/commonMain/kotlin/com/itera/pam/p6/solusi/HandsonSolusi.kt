@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,17 +20,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.itera.pam.p6.latihan.RemoteUser
+import com.itera.pam.p6.latihan.USERS_URL
+import com.itera.pam.p6.pesanUntuk
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,10 +47,6 @@ import kotlinx.serialization.json.Json
 // Hands-on 1: Ktor Client Dasar & GET Request
 // ==============================================================================
 
-// 1. Inisialisasi HttpClient Ktor Multiplatform:
-//    - Menginstal plugin ContentNegotiation untuk serialisasi data otomatis.
-//    - Mengonfigurasi Json serializer dengan `ignoreUnknownKeys = true` agar field JSON tambahan
-//      dari server yang tidak dideklarasikan pada model data class tidak menyebabkan crash runtime.
 val clientSolusi: HttpClient = HttpClient {
     install(ContentNegotiation) {
         json(Json {
@@ -52,39 +55,53 @@ val clientSolusi: HttpClient = HttpClient {
             isLenient = true
         })
     }
+    install(HttpTimeout) {
+        requestTimeoutMillis = 10_000
+    }
+    expectSuccess = true
 }
 
-// 2. Fungsi suspensi untuk mengambil data pengguna secara asynchronous:
-//    - Menembak HTTP GET ke endpoint publik REST API jsonplaceholder.
-//    - Memanggil `.body<List<RemoteUser>>()` yang secara otomatis mengonversi JSON array
-//      menjadi daftar objek Kotlin `RemoteUser`.
-suspend fun fetchUsersSolusi(): List<RemoteUser> {
-    return clientSolusi.get("https://jsonplaceholder.typicode.com/users").body()
+/** Mengambil daftar pengguna secara asynchronous melalui Ktor client solusi. */
+suspend fun fetchUsersSolusi(): List<RemoteUser> =
+    clientSolusi.get(USERS_URL).body()
+
+@Composable
+fun Handson1ScreenSolusi() {
+    var hasilTeks by remember { mutableStateOf("Memuat data dari $USERS_URL ...") }
+
+    LaunchedEffect(Unit) {
+        hasilTeks = try {
+            val users = fetchUsersSolusi()
+            "Berhasil memuat ${users.size} user:\n" + users.joinToString("\n") { "[${it.id}] ${it.name} <${it.email}>" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            pesanUntuk(e)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Solusi 1: Ktor Client Dasar & GET Request", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(hasilTeks, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 // ==============================================================================
-// Hands-on 2: Repository Pattern & State Holder (UiState) — Non-UI
+// Hands-on 2: Repository Pattern & State Holder (sealed interface UiState)
 // ==============================================================================
 
-// 1. Abstraksi Data Layer (Repository Pattern):
-//    Mengisolasi sumber data jaringan dari UI dan mendelegasikan pemanggilan ke fetchUsersSolusi().
 class UserRepositorySolusi {
     suspend fun getUsers(): List<RemoteUser> = fetchUsersSolusi()
 }
 
-// 2. Representasi State UI yang Lengkap (Sealed Interface):
-//    Menjamin bahwa UI hanya berada di salah satu dari 3 status terdefinisi:
-//    - Loading : Sedang mengambil data dari jaringan
-//    - Success : Data berhasil didapatkan dan dibungkus dalam model domain
-//    - Error   : Gagal mendapatkan data, menyertakan pesan kesalahan manusiawi
-sealed class UiStateSolusi {
-    data object Loading : UiStateSolusi()
-    data class Success(val users: List<RemoteUser>) : UiStateSolusi()
-    data class Error(val message: String) : UiStateSolusi()
+/** Representasi tiga keadaan UI menggunakan sealed interface. */
+sealed interface UiStateSolusi {
+    data object Loading : UiStateSolusi
+    data class Success(val users: List<RemoteUser>) : UiStateSolusi
+    data class Error(val message: String) : UiStateSolusi
 }
 
-// 3. State Holder untuk Mengelola Alur Data Komponen UI:
-//    Memanfaatkan StateFlow yang thread-safe dan reaktif untuk mengabarkan perubahan state ke Compose.
 class UserListStateHolderSolusi(
     private val repository: UserRepositorySolusi = UserRepositorySolusi()
 ) {
@@ -92,15 +109,36 @@ class UserListStateHolderSolusi(
     val state: StateFlow<UiStateSolusi> = _state.asStateFlow()
 
     suspend fun load() {
-        // 4. Reset state ke Loading sebelum memulai operasi I/O
         _state.value = UiStateSolusi.Loading
-        try {
-            // 5. Eksekusi data fetch dan mutasi state ke Success jika tidak ada hambatan
-            val data = repository.getUsers()
-            _state.value = UiStateSolusi.Success(data)
+        _state.value = try {
+            UiStateSolusi.Success(repository.getUsers())
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            // 6. Tangkap segala jenis kendala jaringan/parsing dan pancarkan UiState.Error
-            _state.value = UiStateSolusi.Error(e.message ?: "Terjadi kesalahan saat memuat data")
+            UiStateSolusi.Error(pesanUntuk(e))
+        }
+    }
+}
+
+@Composable
+fun Handson2ScreenSolusi() {
+    val holder = remember { UserListStateHolderSolusi() }
+    val state by holder.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) { holder.load() }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Solusi 2: Repository & State Holder", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(12.dp))
+        when (val s = state) {
+            UiStateSolusi.Loading -> Text("State: Loading")
+            is UiStateSolusi.Success -> Text("State: Success (${s.users.size} user)")
+            is UiStateSolusi.Error -> {
+                Text("State: Error — ${s.message}", color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = { scope.launch { holder.load() } }) { Text("Coba Lagi") }
+            }
         }
     }
 }
@@ -111,98 +149,85 @@ class UserListStateHolderSolusi(
 
 @Composable
 fun Handson3ScreenSolusi() {
-    // 1. Ingat instance StateHolder di memori Compose agar tidak terbuat ulang saat recomposition
     val holder = remember { UserListStateHolderSolusi() }
-
-    // 2. Langganan StateFlow menjadi Compose State menggunakan collectAsState()
     val state by holder.state.collectAsState()
-
-    // 3. Scope coroutine lokal untuk menangani event interaktif pengguna (seperti klik tombol retry)
     val scope = rememberCoroutineScope()
 
-    // 4. Memicu pemuatan data pertama kali saat layar pertama kali terpasang ke UI tree
     LaunchedEffect(Unit) {
         holder.load()
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Solusi 3: Loading & Error UI Komprehensif", style = MaterialTheme.typography.titleMedium)
         Text(
             "Daftar pengguna interaktif dengan penanganan loading state, error retry, dan LazyColumn.",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 5. Percabangan deklaratif berdasarkan UiState terkini
         when (val currentState = state) {
-            is UiStateSolusi.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text("Sedang mengambil data dari server...")
-                    }
+            UiStateSolusi.Loading -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Sedang mengambil data dari server...")
                 }
             }
 
-            is UiStateSolusi.Error -> {
+            is UiStateSolusi.Error -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Gagal Memuat Data",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = currentState.message,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Button(
-                            onClick = { scope.launch { holder.load() } }
-                        ) {
+                        Button(onClick = { scope.launch { holder.load() } }) {
                             Text("Coba Lagi")
                         }
                     }
                 }
             }
 
-            is UiStateSolusi.Success -> {
+            is UiStateSolusi.Success -> Column(modifier = Modifier.fillMaxSize()) {
                 Text(
                     text = "Total Pengguna: ${currentState.users.size}",
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-
-                // 6. Tampilkan daftar item secara efisien menggunakan LazyColumn (dibatasi tinggi agar aman di dalam verticalScroll App)
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().height(420.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(items = currentState.users, key = { it.id }) { user ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text(
-                                    text = user.name,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
+                                Text(user.name, style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = user.email,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                         }

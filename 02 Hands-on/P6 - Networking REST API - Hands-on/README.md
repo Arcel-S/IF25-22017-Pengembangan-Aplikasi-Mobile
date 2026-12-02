@@ -2,59 +2,47 @@
 
 Proyek Kotlin Multiplatform (KMP) + Compose Multiplatform untuk 3 latihan praktikum Pertemuan 6 (IF25-22017 — Pengembangan Aplikasi Mobile, ITERA).
 
-Proyek KMP sungguhan seperti `P1 - Pengenalan MK dan Setup Environment - Hands-on/` (modul `composeApp` dengan `commonMain`/`androidMain`/`iosMain`/`desktopMain`). **Belum ada slide PDF untuk pertemuan ini** — materi dan latihan diturunkan langsung dari RPS (Minggu 6: HTTP/REST, Ktor Client, JSON Serialization, Repository Pattern, Loading States).
+Materi mengikuti `P6 Networking REST API dengan Ktor.pdf` & `Modul 06 - Networking REST API dengan Ktor.pdf`: HTTP/REST, Ktor Client, `kotlinx.serialization`, `expectSuccess` + `HttpTimeout`, Repository Pattern, serta 3 keadaan layar dengan `sealed interface`.
 
 ## Capaian Pembelajaran
 
-- Menggunakan Ktor Client untuk melakukan HTTP GET request dari kode Kotlin Multiplatform
-- Men-decode response JSON menjadi data class dengan `kotlinx.serialization`
-- Menerapkan Repository Pattern untuk memisahkan sumber data dari UI
-- Merepresentasikan status pengambilan data (Loading/Success/Error) dengan `sealed class`
-- Menampilkan data dari REST API di Compose dengan penanganan loading & error state
+- Menggunakan Ktor Client untuk melakukan HTTP GET request dari kode Kotlin Multiplatform (`expectSuccess = true`, `HttpTimeout`)
+- Men-decode response JSON menjadi data class dengan `kotlinx.serialization` (`ignoreUnknownKeys = true`)
+- Menerapkan Repository Pattern (`UserRepository`) untuk memisahkan sumber data dari UI
+- Merepresentasikan status pengambilan data (`Loading`/`Success`/`Error`) dengan **`sealed interface UiState`** (tantangan P6) dan pesan ramah pengguna lewat **`pesanUntuk(e)`**
+- Menampilkan data dari REST API di Compose dengan indikator memuat, daftar user, dan pesan error + tombol **Coba Lagi**
 
 ## Cara Menjalankan
 
-1. Buka folder **"P6 - Networking REST API - Hands-on"** ini di Android Studio (`File > Open`), tunggu Gradle sync selesai.
-2. Pilih salah satu run configuration:
-   - **Android** — pilih configuration `composeApp`, pilih emulator/device, klik ▶️. **Perlu koneksi internet aktif di emulator/device** (izin `INTERNET` sudah ditambahkan di `AndroidManifest.xml`).
-   - **Desktop** — jalankan `./gradlew :composeApp:run` dari terminal.
-   - **iOS** *(khusus Mac + Xcode)* — sama seperti `P1 - Pengenalan MK dan Setup Environment - Hands-on/`, folder `iosApp/` tidak disertakan; buat proyek baru via [kmp.jetbrains.com](https://kmp.jetbrains.com) lalu salin isi `composeApp/src/` dari sini.
-3. Di menu `App.kt`, pilih Latihan 1-3 atau Solusi 1-3.
-4. Buka file di `composeApp/src/commonMain/kotlin/.../latihan/`, lengkapi bagian `TODO`, lalu jalankan ulang.
+1. Buka folder **"P6 - Networking REST API - Hands-on"** di Android Studio (`File > Open`).
+2. Pilih run configuration **Android** (`composeApp`, izin `INTERNET` sudah terpasang di `AndroidManifest.xml`) atau **Desktop**.
+3. Di menu `App.kt`, tersedia pilihan **Latihan 1–3** dan **Solusi 1–3** (seluruh `TODO` di `latihan/` dan tantangan P6 sudah diselesaikan).
 
-Seluruh latihan memanggil satu endpoint yang sama untuk konsistensi cerita: `https://jsonplaceholder.typicode.com/users` (fake REST API gratis, umum dipakai untuk belajar, tidak butuh API key).
+Seluruh latihan memanggil endpoint `https://jsonplaceholder.typicode.com/users`.
 
-## Daftar Latihan
+## Ringkasan Penyelesaian & Tantangan
 
-### 1. `Handson1KtorClient.kt` — Ktor Client Dasar & GET Request
-Lengkapi `HttpClient` dengan plugin `ContentNegotiation` + `json()`, lalu implementasikan `fetchUsers()` yang melakukan GET request dan men-decode hasilnya menjadi `List<RemoteUser>`.
+1. [`Pesan.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/Pesan.kt) — helper bersama `pesanUntuk(e: Throwable)` untuk menerjemahkan `HttpRequestTimeoutException`, `ClientRequestException`, `ServerResponseException`, dan error jaringan/host.
+2. [`Handson1KtorClient.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/latihan/Handson1KtorClient.kt) — `HttpClient` dengan `ContentNegotiation` (`ignoreUnknownKeys = true`), `HttpTimeout`, dan `expectSuccess = true`, plus `fetchUsers()`.
+3. [`Handson2Repository.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/latihan/Handson2Repository.kt) — `UserRepository`, tantangan **`sealed interface UiState`**, serta `UserListStateHolder.load()` dengan rethrow `CancellationException` dan `pesanUntuk(e)`.
+4. [`Handson3UserListUi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/latihan/Handson3UserListUi.kt) — `LaunchedEffect(Unit)`, `collectAsState()`, `rememberCoroutineScope()`, `CircularProgressIndicator`, `LazyColumn`, dan pesan error + tombol **Coba Lagi**.
+5. [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/solusi/HandsonSolusi.kt) & [`App.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/App.kt) — diselaraskan dengan `sealed interface UiStateSolusi`, `pesanUntuk`, serta memulihkan tombol menu Latihan 1–3 & Solusi 1–3.
 
-- **Konsep:** `HttpClient`, `ContentNegotiation`, `@Serializable`, `suspend fun`.
+## Hasil Eksekusi Terminal & Uji Android (Mode Pesawat + Coba Lagi)
 
-### 2. `Handson2Repository.kt` — Repository Pattern & Loading State
-Lengkapi `UserListStateHolder.load()` agar mengubah `_state` menjadi `Loading` → memanggil `UserRepository.getUsers()` → `Success`/`Error` tergantung hasilnya.
-
-- **Konsep:** Repository Pattern, `sealed class` untuk UI state, `MutableStateFlow`/`StateFlow`.
-
-### 3. `Handson3UserListUi.kt` — Loading/Error UI
-Tampilkan `UiState` di Compose: `CircularProgressIndicator()` saat Loading, `LazyColumn` daftar user saat Success, pesan error + tombol "Coba Lagi" saat Error.
-
-- **Catatan:** fungsi ini sengaja belum menampilkan apa-apa selain placeholder sebelum semua TODO dilengkapi.
-- **Konsep:** `LaunchedEffect`, `collectAsState`, `rememberCoroutineScope`, smart-cast pada `sealed class`.
-
-## Hasil Eksekusi Terminal (Solusi 1 & Solusi 2)
-
-Karena Latihan 1 dan Latihan 2 merupakan logika non-UI pada [`HandsonSolusi.kt`](composeApp/src/commonMain/kotlin/com/itera/pam/p6/solusi/HandsonSolusi.kt), pengujian terminalnya dijalankan langsung memanggil fungsi pada `HandsonSolusi.kt` menggunakan `kotlin -cp "$CP" -e ...` (dengan `$CP` mengarah ke hasil kompilasi `:composeApp:desktopMainClasses` + `desktopRuntimeClasspath`), sementara aplikasi pada `App.kt` langsung menampilkan tombol **Solusi 3 — Loading/Error UI**:
-
-### Solusi 1 — Ktor Client Dasar & GET Request (`fetchUsersSolusi()`)
+### Solusi 1 & 2 (Terminal)
 
 ![Hasil Terminal Solusi 1](docs/solusi1-terminal.png)
 
-### Solusi 2 — Repository Pattern & `UserListStateHolderSolusi`
-
 ![Hasil Terminal Solusi 2](docs/solusi2-terminal.png)
 
-## Hasil UI Android (Solusi 3)
+### Latihan 3 — Error Mode Pesawat & Pulih dengan Coba Lagi (Emulator Android)
+
+| Keadaan Error (Mode Pesawat Aktif) | Keadaan Berhasil Setelah Coba Lagi |
+|---|---|
+| <img src="docs/latihan3-error.png" width="260" alt="Latihan 3 Error Mode Pesawat" /> | <img src="docs/latihan3-ok.png" width="260" alt="Latihan 3 Berhasil Setelah Coba Lagi" /> |
+
+### Solusi 3 (Android)
 
 <img src="docs/solusi3-ui.png" width="280" alt="Hasil UI Solusi 3 - Daftar User Ktor" />
 
@@ -62,10 +50,10 @@ Karena Latihan 1 dan Latihan 2 merupakan logika non-UI pada [`HandsonSolusi.kt`]
 
 | Error | Penyebab | Solusi |
 |---|---|---|
-| `SecurityException: Permission denied (missing INTERNET permission)` | Lupa menambahkan `<uses-permission android:name="android.permission.INTERNET" />` di `AndroidManifest.xml` (sudah ditambahkan di proyek ini — cek lagi kalau menyalin ke proyek lain) | Tambahkan permission tsb sebelum `<application>` |
-| `IllegalStateException: no client engine found` (khususnya di Desktop/iOS) | Lupa menambahkan dependency engine Ktor spesifik platform (`ktor-client-cio` untuk Desktop, `ktor-client-darwin` untuk iOS, `ktor-client-android` untuk Android) | Pastikan setiap source set punya dependency engine yang sesuai (lihat `composeApp/build.gradle.kts`) |
-| `SerializationException` saat decode JSON | Nama field di `@Serializable data class` tidak cocok dengan response API, atau API mengembalikan field tambahan | Cocokkan nama field, atau pakai `Json { ignoreUnknownKeys = true }` |
-| UI tidak pernah keluar dari Loading | Lupa memanggil `holder.load()` di `LaunchedEffect(Unit) { ... }`, atau exception tertelan tanpa masuk ke state Error | Pastikan `load()` benar-benar dipanggil dan try-catch-nya lengkap |
+| `SecurityException: Permission denied (missing INTERNET permission)` | Lupa `<uses-permission android:name="android.permission.INTERNET" />` di `AndroidManifest.xml` | Tambahkan permission sebelum `<application>` |
+| `IllegalStateException: no client engine found` | Lupa menambahkan engine Ktor spesifik platform (`ktor-client-okhttp`/`android`, `darwin`, `cio`) | Pastikan setiap source set punya engine di `composeApp/build.gradle.kts` |
+| `JsonConvertException` / `SerializationException` (`Encountered an unknown key 'username'`) | API mengembalikan kunci tambahan saat `ignoreUnknownKeys = false` | Pasang `Json { ignoreUnknownKeys = true }` |
+| UI tidak pernah keluar dari Loading | Lupa memanggil `holder.load()` di `LaunchedEffect(Unit)` atau exception tertelan | Panggil `holder.load()` dan tangkap semua `Exception` (kecuali `CancellationException` dilempar ulang) |
 
 ## Sumber Pustaka
 

@@ -1,35 +1,44 @@
 package com.itera.pam.p6.latihan
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.itera.pam.p6.pesanUntuk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-// Hands-on 2: Repository Pattern & Loading State
-// Bungkus fetchUsers() (dari Handson1KtorClient.kt) di balik sebuah Repository,
-// lalu buat state holder sederhana yang merepresentasikan status pengambilan
-// data: Loading / Success / Error.
-//
-// Catatan desain: state holder ini sengaja berupa class biasa (bukan
-// androidx.lifecycle.ViewModel) supaya hands-on ini tetap fokus ke konsep
-// networking/repository — pola ViewModel yang lebih lengkap akan dipelajari
-// di Pertemuan 4 (State Management MVVM).
+// Hands-on 2: Repository Pattern & Loading State + Tantangan P6
+// Mengubah UiState menjadi sealed interface dan menerjemahkan error lewat pesanUntuk().
 
+/** Repository tipis yang mengisolasi pengambilan data pengguna dari klien Ktor. */
 class UserRepository {
     suspend fun getUsers(): List<RemoteUser> = fetchUsers()
 }
 
-sealed class UiState {
-    data object Loading : UiState()
-    data class Success(val users: List<RemoteUser>) : UiState()
-    data class Error(val message: String) : UiState()
+/** Tiga keadaan eksklusif layar daftar pengguna menggunakan sealed interface. */
+sealed interface UiState {
+    data object Loading : UiState
+    data class Success(val users: List<RemoteUser>) : UiState
+    data class Error(val message: String) : UiState
 }
 
+/** State holder non-ViewModel yang mengelola alur Loading -> Success/Error berbasis StateFlow. */
 class UserListStateHolder(
     private val repository: UserRepository = UserRepository()
 ) {
@@ -37,19 +46,48 @@ class UserListStateHolder(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     suspend fun load() {
-        // TODO 1: set _state.value ke UiState.Loading sebelum mulai fetch
-        // TODO 2: panggil repository.getUsers() di dalam try-catch
-        // TODO 3: jika berhasil, set _state.value ke UiState.Success(users)
-        // TODO 4: jika gagal (catch Exception e), set _state.value ke
-        //         UiState.Error(e.message ?: "Terjadi kesalahan")
-        TODO("Lengkapi load(): Loading -> try fetch -> Success/Error")
+        _state.value = UiState.Loading
+        _state.value = try {
+            val users = repository.getUsers()
+            UiState.Success(users)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            UiState.Error(pesanUntuk(e))
+        }
     }
 }
 
+/** Layar ringkas Hands-on 2 untuk memantau transisi UiState pada UserListStateHolder. */
 @Composable
 fun Handson2Screen() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text("Hands-on 2: Repository Pattern & Loading State")
-        Text("Lengkapi TODO di UserListStateHolder.load(), lalu lihat Solusi 2 untuk contoh penggunaannya di Compose.")
+    val holder = remember { UserListStateHolder() }
+    val state by holder.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        holder.load()
+    }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Hands-on 2: Repository & UiState (sealed interface)", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(12.dp))
+        when (val s = state) {
+            UiState.Loading -> Text("Keadaan saat ini: Loading...")
+            is UiState.Success -> {
+                Text("Keadaan saat ini: Success (${s.users.size} user)")
+                Spacer(modifier = Modifier.height(8.dp))
+                s.users.take(5).forEach { user ->
+                    Text("• ${user.name} <${user.email}>")
+                }
+            }
+            is UiState.Error -> {
+                Text("Keadaan saat ini: Error — ${s.message}", color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = { scope.launch { holder.load() } }) {
+                    Text("Muat Ulang")
+                }
+            }
+        }
     }
 }
