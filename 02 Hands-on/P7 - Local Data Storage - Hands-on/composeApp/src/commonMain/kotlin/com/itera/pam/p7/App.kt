@@ -1,5 +1,7 @@
 package com.itera.pam.p7
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,14 +20,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.itera.pam.p7.db.AppDatabase
+import com.itera.pam.p7.latihan.Handson1Screen
+import com.itera.pam.p7.latihan.Handson2Screen
+import com.itera.pam.p7.latihan.Handson3Screen
 import com.itera.pam.p7.solusi.Handson1ScreenSolusi
 import com.itera.pam.p7.solusi.Handson3ScreenSolusi
 
-// Menu sederhana berbasis state untuk membuka layar UI Solusi 1 & Solusi 3
-// (Latihan 2 / CatatanRepository bersifat logika non-UI sehingga diuji di terminal).
+// Menu sederhana berbasis state untuk membuka seluruh Latihan 1-3 dan Solusi 1, 3.
 private enum class Screen(val label: String) {
     Menu("Menu"),
+    Latihan1("Latihan 1 - Preferensi Sederhana"),
     Solusi1("Solusi 1 - Preferensi Sederhana"),
+    Latihan2("Latihan 2 - SQLDelight Repository"),
+    Latihan3("Latihan 3 - Offline Notes"),
     Solusi3("Solusi 3 - Offline Notes"),
 }
 
@@ -34,26 +42,39 @@ fun App(database: AppDatabase) {
         var screen by remember { mutableStateOf(Screen.Menu) }
 
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                if (screen != Screen.Menu) {
-                    Button(onClick = { screen = Screen.Menu }) { Text("< Kembali ke Menu") }
-                }
-                when (screen) {
-                    Screen.Menu -> {
-                        Text("Hands-on Pertemuan 7")
-                        Text("Local Data Persistence")
-                        Screen.entries.filter { it != Screen.Menu }.forEach { s ->
-                            Button(onClick = { screen = s }) { Text(s.label) }
+            Scaffold { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    if (screen != Screen.Menu) {
+                        Button(onClick = { screen = Screen.Menu }) { Text("< Kembali ke Menu") }
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        when (screen) {
+                            Screen.Menu -> Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(top = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text("Hands-on Pertemuan 7", style = MaterialTheme.typography.titleLarge)
+                                Text("Local Data Persistence (SQLDelight)", style = MaterialTheme.typography.bodyMedium)
+                                Screen.entries.filter { it != Screen.Menu }.forEach { s ->
+                                    Button(onClick = { screen = s }) { Text(s.label) }
+                                }
+                            }
+
+                            Screen.Latihan1 -> Handson1Screen(database)
+                            Screen.Solusi1 -> Handson1ScreenSolusi(database)
+                            Screen.Latihan2 -> Handson2Screen(database)
+                            Screen.Latihan3 -> Handson3Screen(database)
+                            Screen.Solusi3 -> Handson3ScreenSolusi(database)
                         }
                     }
-
-                    Screen.Solusi1 -> Handson1ScreenSolusi(database)
-                    Screen.Solusi3 -> Handson3ScreenSolusi(database)
                 }
             }
         }
