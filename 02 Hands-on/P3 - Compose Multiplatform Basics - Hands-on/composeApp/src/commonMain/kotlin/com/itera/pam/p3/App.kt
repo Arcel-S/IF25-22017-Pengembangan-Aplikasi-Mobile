@@ -37,12 +37,13 @@ fun App() {
     MaterialTheme {
         var screen by remember { mutableStateOf(Screen.Menu) }
 
+        val gunakanScroll = screen != Screen.Latihan3 && screen != Screen.Solusi3
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+                    .then(if (gunakanScroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             ) {
                 if (screen != Screen.Menu) {
                     Button(onClick = { screen = Screen.Menu }) { Text("< Kembali ke Menu") }

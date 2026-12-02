@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -96,8 +99,8 @@ fun Handson2ScreenSolusi() {
 
 @Composable
 fun Handson3ScreenSolusi() {
-    Column {
-        daftarProdukContoh.forEach { produk ->
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(daftarProdukContoh) { produk ->
             Card(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
                 Row(modifier = Modifier.padding(8.dp)) {
                     Box(modifier = Modifier.size(80.dp).background(produk.warna))
