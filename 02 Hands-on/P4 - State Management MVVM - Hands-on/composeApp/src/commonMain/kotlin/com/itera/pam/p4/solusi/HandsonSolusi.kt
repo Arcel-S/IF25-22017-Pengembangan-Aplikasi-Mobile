@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -88,14 +89,14 @@ fun Handson2ScreenSolusi() {
     }
 }
 
-private data class TodoItem(val id: Int, val text: String, val done: Boolean)
+data class TodoItem(val id: Int, val text: String, val done: Boolean)
 
-private data class TodoSolusiUiState(
+data class TodoSolusiUiState(
     val todos: List<TodoItem> = emptyList(),
     val input: String = ""
 )
 
-private class TodoSolusiViewModel : ViewModel() {
+class TodoSolusiViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(TodoSolusiUiState())
     val uiState: StateFlow<TodoSolusiUiState> = _uiState.asStateFlow()
 
@@ -152,8 +153,8 @@ fun Handson3ScreenSolusi(viewModel: TodoSolusiViewModel = viewModel { TodoSolusi
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn {
-            items(uiState.todos) { todo ->
+        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
+            items(uiState.todos, key = { it.id }) { todo ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
