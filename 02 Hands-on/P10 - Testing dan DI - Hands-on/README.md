@@ -47,7 +47,9 @@ Seluruh latihan (`CounterTest`, `SessionLoggerTest`, `KoinModuleTest`) dan solus
 - **Hasil unit test (`desktopTest`):** `10` tests run, `0` failures, `0` skipped (`CounterTest`: 3, `SessionLoggerTest`: 1, `KoinModuleTest`: 1, plus 5 test `*Solusi`)
 - **Hasil Kover (`koverLogJvm`):** `100%` line coverage pada modul logika inti & DI (`Counter`, `RealClockProvider`, `SessionLogger`, `AppModule`; memenuhi ambang minimum `60%`)
 
-![Hasil Terminal Unit Test Solusi](docs/solusi-test-terminal.png)
+![Hasil Terminal Latihan 1–3, Solusi 1–3, & Kover 100%](docs/latihan-test-coverage.png)
+
+![Hasil Terminal Unit Test Solusi (Bawaan)](docs/solusi-test-terminal.png)
 
 ## Troubleshooting
 

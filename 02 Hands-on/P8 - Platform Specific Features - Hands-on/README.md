@@ -58,10 +58,13 @@ Menu aplikasi pada `App.kt` menyediakan tombol untuk membuka **Latihan 1–3** (
 |---|---|---|
 | <img src="docs/solusi1-ui.png" width="250" alt="Hasil UI Solusi 1 - Getar Android" /> | <img src="docs/solusi2-ui.png" width="250" alt="Hasil UI Solusi 2 - Cek Izin Kamera" /> | <img src="docs/solusi3-ui.png" width="250" alt="Hasil UI Solusi 3 - Koin DI" /> |
 
-### Catatan Eksperimen Tugas Minggu 8 (Bagian 1 & 3)
+### Catatan Eksperimen & Rekaman Layar 3 Jalur Izin Tugas Minggu 8 (Bagian 1 & 3)
 1. Menambahkan `import android.content.Context` di `commonMain/Platform.kt` gagal dikompilasi pada target Desktop/bersama dengan galat: `Unresolved reference 'android'`.
 2. Menghapus sementara `actual fun vibrate()` di `desktopMain/Platform.desktop.kt` menggagalkan `./gradlew :composeApp:run` / `:composeApp:compileKotlinDesktop` dengan galat: `Expected vibrate has no actual declaration in module <composeApp> for JVM`.
-3. `TombolFoto` + `bukaPengaturan` (`Settings.ACTION_APPLICATION_DETAILS_SETTINGS`) diuji pada Android API 36 melalui tiga jalur: ditolak 1x (`shouldShowRequestPermissionRationale == true`), ditolak 2x (`permission_deny_and_dont_ask_again_button` -> tampil tombol `Buka Pengaturan` ke `com.android.settings`), dan diizinkan (`Status izin kamera: DIBERIKAN`).
+3. `TombolFoto` + `bukaPengaturan` (`Settings.ACTION_APPLICATION_DETAILS_SETTINGS`) diuji pada Android API 36 melalui tiga jalur (screenshot & rekaman layar):
+   - **Jalur 1 — Diizinkan** (`Status izin kamera: DIBERIKAN`, kamera terbuka, foto diambil): [`docs/video-jalur1-diizinkan.mp4`](docs/video-jalur1-diizinkan.mp4)
+   - **Jalur 2 — Ditolak 1x** (`shouldShowRequestPermissionRationale == true`, pesan penjelasan tampil): [`docs/video-jalur2-ditolak-sekali.mp4`](docs/video-jalur2-ditolak-sekali.mp4)
+   - **Jalur 3 — Ditolak 2x** (`permission_deny_and_dont_ask_again_button` -> `Buka Pengaturan` ke `com.android.settings`): [`docs/video-jalur3-ditolak-duakali.mp4`](docs/video-jalur3-ditolak-duakali.mp4)
 4. Pada Desktop JVM (`:composeApp:run`), menekan **Getar!** di Latihan 1 mencetak `Desktop tidak mendukung getar (vibrate) — no-op.` ke stdout.
 
 ## Troubleshooting
