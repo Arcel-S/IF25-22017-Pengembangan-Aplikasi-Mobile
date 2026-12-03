@@ -76,7 +76,7 @@ class RealAiRepository(
             })
         }
         install(HttpTimeout) {
-            requestTimeoutMillis = 15_000
+            requestTimeoutMillis = 30_000
         }
     },
     private val apiKey: String = GEMINI_API_KEY,
@@ -123,7 +123,8 @@ class RealAiRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(e)
+            val safeMessage = e.message?.replace(apiKey, "[REDACTED]") ?: "Gagal menghubungi Gemini"
+            Result.failure(Exception(safeMessage))
         }
     }
 }

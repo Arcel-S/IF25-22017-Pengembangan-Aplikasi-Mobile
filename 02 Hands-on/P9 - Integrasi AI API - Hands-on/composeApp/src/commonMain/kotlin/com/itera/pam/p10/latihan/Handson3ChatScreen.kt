@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.itera.pam.p10.AiRepository
+import com.itera.pam.p10.GEMINI_API_KEY
 import com.itera.pam.p10.MockAiRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -88,12 +89,13 @@ fun Handson3Screen() {
     val viewModel = remember {
         ChatViewModel(
             repository = object : AiRepository {
-                private val mock = MockAiRepository()
+                private val backing: AiRepository =
+                    if (GEMINI_API_KEY.isNotBlank()) RealAiRepository() else MockAiRepository()
                 override suspend fun ask(prompt: String): Result<String> =
                     if (simulasiError) {
                         Result.failure(IllegalStateException("Simulasi koneksi AI terputus"))
                     } else {
-                        mock.ask(prompt)
+                        backing.ask(prompt)
                     }
             }
         )
@@ -116,7 +118,15 @@ fun Handson3Screen() {
         FilterChip(
             selected = simulasiError,
             onClick = { simulasiError = !simulasiError },
-            label = { Text(if (simulasiError) "Mode Simulasi Error: AKTIF" else "Mode Normal (MockAiRepository)") }
+            label = {
+                Text(
+                    when {
+                        simulasiError -> "Mode Simulasi Error: AKTIF"
+                        GEMINI_API_KEY.isNotBlank() -> "Mode Normal (Gemini Live)"
+                        else -> "Mode Normal (MockAiRepository)"
+                    }
+                )
+            }
         )
 
         LazyColumn(

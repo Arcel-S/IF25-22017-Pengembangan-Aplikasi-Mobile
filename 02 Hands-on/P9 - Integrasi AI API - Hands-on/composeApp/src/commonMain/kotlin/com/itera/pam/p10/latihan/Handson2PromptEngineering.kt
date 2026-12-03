@@ -20,6 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.itera.pam.p10.AiRepository
+import com.itera.pam.p10.GEMINI_API_KEY
 import com.itera.pam.p10.MockAiRepository
 import kotlinx.coroutines.launch
 
@@ -32,7 +34,8 @@ fun buildPrompt(userInput: String): String = buildString {
     append("Pertanyaan pengguna: ${userInput.trim()}")
 }
 
-private val mockRepository = MockAiRepository()
+private val aiRepository: AiRepository =
+    if (GEMINI_API_KEY.isNotBlank()) RealAiRepository() else MockAiRepository()
 
 @Composable
 fun Handson2Screen() {
@@ -68,7 +71,7 @@ fun Handson2Screen() {
                 promptPreview = buildPrompt(input)
                 scope.launch {
                     isLoading = true
-                    answer = mockRepository.ask(promptPreview).getOrElse { "Error: ${it.message}" }
+                    answer = aiRepository.ask(promptPreview).getOrElse { "Error: ${it.message}" }
                     isLoading = false
                 }
             },
@@ -88,7 +91,10 @@ fun Handson2Screen() {
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        Text("Jawaban AI (mock):", style = MaterialTheme.typography.labelLarge)
+        Text(
+    if (GEMINI_API_KEY.isNotBlank()) "Jawaban AI (Gemini Live):" else "Jawaban AI (mock):",
+    style = MaterialTheme.typography.labelLarge
+)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)

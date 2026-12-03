@@ -117,7 +117,8 @@ class RealAiRepositorySolusi(
                 Result.failure(Exception("Tidak ada teks jawaban dari Gemini (mungkin terblokir safety filter)."))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            val safeMessage = e.message?.replace(GEMINI_API_KEY, "[REDACTED]") ?: "Gagal menghubungi Gemini"
+            Result.failure(Exception(safeMessage))
         }
     }
 }

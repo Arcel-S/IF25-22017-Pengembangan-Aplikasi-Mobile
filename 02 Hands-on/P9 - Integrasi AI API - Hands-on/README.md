@@ -18,12 +18,12 @@ Proyek Kotlin Multiplatform (KMP) + Compose Multiplatform untuk 3 latihan prakti
    - **Android** — configuration `composeApp`, pilih emulator/device, klik ▶️.
    - **Desktop** — `./gradlew :composeApp:run` (paling cepat untuk coba-coba).
    - **iOS** *(Mac + Xcode)* — folder `iosApp/` tidak disertakan; buat proyek baru via [kmp.jetbrains.com](https://kmp.jetbrains.com) lalu salin isi `composeApp/src/` dari sini.
-3. Semua latihan **berjalan tanpa API key** karena secara default memakai `MockAiRepository` (jawaban simulasi setelah delay 1 detik) — cocok untuk dicoba langsung di kelas.
-4. Untuk mencoba jawaban AI **sungguhan** (khususnya Latihan 1):
-   - Buka https://aistudio.google.com/apikey, login dengan akun Google, klik "Create API key" (gratis).
+3. Jika `GEMINI_API_KEY` belum diisi, seluruh latihan **tetap berjalan tanpa API key** karena `Handson2PromptEngineering` dan `Handson3ChatScreen` otomatis jatuh ke `MockAiRepository` (jawaban simulasi setelah delay 1 detik).
+4. Jika `GEMINI_API_KEY` diisi, **Latihan 1, 2, dan 3** langsung menghubungi **Gemini API sungguhan (`gemini-3.5-flash-lite`)**:
+   - Buka https://aistudio.google.com/apikey, login dengan akun Google, klik "Create API key".
    - Pada **Android**, tambahkan properti `GEMINI_API_KEY` di berkas `local.properties` (sudah di-`.gitignore`, dibaca `BuildConfig.GEMINI_API_KEY` lewat `composeApp/build.gradle.kts`).
    - Pada **Desktop**, set variabel lingkungan `GEMINI_API_KEY` sebelum menjalankan `./gradlew :composeApp:run`.
-   - **Jangan pernah commit key asli ke Git** — jika kunci belum diisi, `RealAiRepository.ask()` mengembalikan `Result.failure` aman tanpa crash.
+   - **Jangan pernah commit key asli ke Git** — `RealAiRepository.ask()` mengamankan kunci di `local.properties`/env, meredaksi kunci bila terjadi error HTTP/timeout, dan mengembalikan `Result.failure` aman tanpa crash jika kunci kosong.
 5. Menu di `App.kt` menyediakan tombol untuk seluruh **Latihan 1–3** (`Handson1RealAiRepository`, `Handson2PromptEngineering`, `Handson3ChatScreen`) dan **Solusi 1–3**.
 
 ## Daftar Latihan
@@ -46,9 +46,9 @@ Bangun UI chat: input teks, tombol kirim, daftar bubble pesan (`isUser`/`text`) 
 
 ## Hasil UI Latihan 1–3 (Android & Desktop JVM)
 
-Seluruh layar latihan (`latihan/Handson1RealAiRepository.kt`, `latihan/Handson2PromptEngineering.kt`, `latihan/Handson3ChatScreen.kt`) telah dilengkapi (`gemini-3.8-flash`, `responseMimeType`, system instruction + contoh uji injection, serta `ChatViewModel` + `StateFlow` dengan penanganan error aman) dan diuji di emulator Android (`Pixel_API_36`) maupun Desktop (`:composeApp:run`):
+Seluruh layar latihan (`latihan/Handson1RealAiRepository.kt`, `latihan/Handson2PromptEngineering.kt`, `latihan/Handson3ChatScreen.kt`) telah dilengkapi (`gemini-3.5-flash-lite`, `responseMimeType`, system instruction + contoh uji injection, serta `ChatViewModel` + `StateFlow` dengan penanganan error aman & redaksi kunci API) dan diuji **langsung ke Gemini Live API** di emulator Android (`Pixel_API_36`) maupun Desktop (`:composeApp:run`):
 
-| Latihan 1 — RealAiRepository (Error key aman) | Latihan 2 — Prompt + Uji Injection | Latihan 3 — Chat UI + Simulasi Error |
+| Latihan 1 — RealAiRepository (Gemini Live) | Latihan 2 — Prompt + Uji Injection (Gemini Live) | Latihan 3 — Chat UI (Gemini Live) |
 |---|---|---|
 | <img src="docs/latihan1-ui.png" width="250" alt="Hasil Latihan 1 Android" /> | <img src="docs/latihan2-ui.png" width="250" alt="Hasil Latihan 2 Android" /> | <img src="docs/latihan3-ui.png" width="250" alt="Hasil Latihan 3 Android" /> |
 
